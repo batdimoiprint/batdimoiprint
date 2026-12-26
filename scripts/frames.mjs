@@ -29,5 +29,4 @@ const model = (name, seconds, fps) => film(seconds, fps, time => drawModel(name,
 process.stdout.write(JSON.stringify({
   intro, idle,
   tree: model("tree", Math.PI * 2 / 0.22, 5),
-  racks: model("racks", 12, 6),
 }));

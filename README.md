@@ -28,9 +28,33 @@
 ></picture
 ></a
 ><picture
-><source media="(max-width: 600px)" srcset="assets/term/experience-phone.svg"
-><img src="assets/term/experience.svg" width="100%" align="top" alt="Experience. Software Engineer Intern, Eden Ventures (Sep 2026 – Present); Cloud Infrastructure Head, Microsoft Student Community QCU (Jun 2026 – Present); BS in Information Technology, Quezon City University (Expected Jul 2027)"
+><source media="(max-width: 600px)" srcset="assets/term/background-phone.svg"
+><img src="assets/term/background.svg" width="100%" align="top" alt="Experience. Software Engineer Intern, Eden Ventures (Sep 2026 – Present); Cloud Infrastructure Head, Microsoft Student Community QCU (Jun 2026 – Present); BS in Information Technology, Quezon City University (Expected Jul 2027). Certifications. GitHub Foundations, GitHub; Google AI Professional Certificate, Google; Microsoft Azure Fundamentals, DataCamp; Introduction to Cloud 101, AWS Educate; AWS Technical Essentials, AWS Educate"
 ></picture
+><a href="https://learn.microsoft.com/en-us/users/johnkennyreyes/credentials/2137385954e901b0"
+><picture
+><source media="(max-width: 600px)" srcset="assets/term/proof-github-phone.svg"
+><img src="assets/term/proof-github.svg" width="25%" align="top" alt="Verify the github certificate"
+></picture
+></a
+><a href="https://www.coursera.org/account/accomplishments/specialization/19BS5LQAH3S6"
+><picture
+><source media="(max-width: 600px)" srcset="assets/term/proof-google-phone.svg"
+><img src="assets/term/proof-google.svg" width="25%" align="top" alt="Verify the google certificate"
+></picture
+></a
+><a href="https://www.datacamp.com/completed/statement-of-accomplishment/track/3ab8cacf6c69ec9833892a038b1af3c01c91ed6e"
+><picture
+><source media="(max-width: 600px)" srcset="assets/term/proof-azure-phone.svg"
+><img src="assets/term/proof-azure.svg" width="25%" align="top" alt="Verify the azure certificate"
+></picture
+></a
+><a href="https://www.credly.com/badges/82f29036-484c-48ac-a357-c9663eb453f0/public_url"
+><picture
+><source media="(max-width: 600px)" srcset="assets/term/proof-aws-phone.svg"
+><img src="assets/term/proof-aws.svg" width="25%" align="top" alt="Verify the aws certificate"
+></picture
+></a
 ><picture
 ><source media="(max-width: 600px)" srcset="assets/term/projects-phone.svg"
 ><img src="assets/term/projects.svg" width="100%" align="top" alt="Projects"

@@ -33,6 +33,20 @@ JOBS = [
      ["Launched the student portal on Azure:", "20,000 requests in the first 3 hours."]),
     ("Quezon City University", "BS in Information Technology", "Expected Jul 2027", []),
 ]
+CERTS = [
+    ("GitHub Foundations", "GitHub"),
+    ("Google AI Professional Certificate", "Google"),
+    ("Microsoft Azure Fundamentals", "DataCamp"),
+    ("Introduction to Cloud 101", "AWS Educate"),
+    ("AWS Technical Essentials", "AWS Educate"),
+]
+# Public proof, in the order of CERTS. The last certificate has no public page.
+PROOF = [
+    ("✓", "github", "https://learn.microsoft.com/en-us/users/johnkennyreyes/credentials/2137385954e901b0"),
+    ("✓", "google", "https://www.coursera.org/account/accomplishments/specialization/19BS5LQAH3S6"),
+    ("✓", "azure", "https://www.datacamp.com/completed/statement-of-accomplishment/track/3ab8cacf6c69ec9833892a038b1af3c01c91ed6e"),
+    ("✓", "aws", "https://www.credly.com/badges/82f29036-484c-48ac-a357-c9663eb453f0/public_url"),
+]
 PROJECTS = [
     ("★", "Schatzies Events", "QR code RSVPs and an organizer dashboard", "https://www.schatziesevents.com"),
     ("★", "Flowboard", "Drag-and-drop task boards for teams", f"{GITHUB}/Flowboard-Project-Management-System"),
@@ -92,31 +106,44 @@ def header(frames):
     save("header", base + 62, body + rule(base) + prompt(base + 36), css)
 
 
-def strip():
-    width = term.W / len(LINKS)
+def strip(prefix, links):
+    width = term.W / len(links)
     box, size, gap = (15, 12.5, 6) if term.PHONE else (18, 15, 10)
-    for key, label, _ in LINKS:
+    for key, label, _ in links:
         total = box + gap + len(label) * size * ADVANCE + (0 if term.PHONE else 18)
         x = (width - total) / 2
         body = (f'<rect x="{x:g}" y="{22 - box / 2:g}" width="{box}" height="{box}" fill="{ORANGE}"/>'
                 + text(x + (box - (box - 4) * ADVANCE) / 2, 22 + box * 0.28, key, box - 4, BG, 700)
                 + text(x + box + gap, 22 + size * 0.36, label, size, INK, 650)
                 + ("" if term.PHONE else icon("link", x + total - 11, 17, 11, SOFT)))
-        save(f"link-{slug(label)}", 44, body, width=width, bg=STRIP)
+        save(f"{prefix}-{slug(label)}", 44, body, width=width, bg=STRIP)
 
 
-def experience(frames):
-    css, art = film(frames["racks"], *((38, 78) if term.PHONE else (478, 84)), 5.6, 1.1, 12, "racks")
-    y, body, dots = 392 if term.PHONE else 112, "", []
+def background():
+    """Experience and certifications: side by side, or stacked on a phone."""
+    left, width = term.PAD, term.W - 2 * term.PAD if term.PHONE else 364
+
+    def head(x, y, title, command):
+        command = "$ " + command
+        return (display(x, y, title, 34, ORANGE, -0.065) + text(end(x + width, command, 14), y - 2, command, 14, SOFT)
+                + f'<path d="M{x} {y + 20}h{width}" stroke="{RULE}" stroke-dasharray="4 3"/>')
+
+    body, y, dots = head(left, 52, "Experience", "git log --graph"), 112, []
     for title, role, dates, about in JOBS:
         dots.append(y)
-        body += display(term.PAD + 34, y, title, 18) + text(term.PAD + 34, y + 22, role, 14, SOFT) + text(term.PAD + 34, y + 42, dates, 14, SOFT)
+        body += display(left + 34, y, title, 18) + text(left + 34, y + 22, role, 14, SOFT) + text(left + 34, y + 42, dates, 14, SOFT)
         for i, line in enumerate(about):
-            body += text(term.PAD + 34, y + 66 + i * 20, line, 14)
+            body += text(left + 34, y + 66 + i * 20, line, 14)
         y += 66 + 20 * len(about) + 18
-    graph = f'<path d="M{term.PAD + 7} {dots[0] - 6}V{dots[-1] - 6}" stroke="{RULE}" stroke-width="1.5"/>'
-    graph += "".join(f'<rect x="{term.PAD}" y="{d - 13}" width="14" height="14" fill="{ORANGE}"/>' for d in dots)
-    save("experience", y - 16, heading("Experience", "git log --graph") + graph + body + art, css)
+    body += f'<path d="M{left + 7} {dots[0] - 6}V{dots[-1] - 6}" stroke="{RULE}" stroke-width="1.5"/>'
+    body += "".join(f'<rect x="{left}" y="{d - 13}" width="14" height="14" fill="{ORANGE}"/>' for d in dots)
+
+    right, top, pitch = (left, y + 26, 52) if term.PHONE else (448, 52, 64)
+    body += head(right, top, "Certifications", "ls certs")
+    for i, (title, issuer) in enumerate(CERTS):
+        line = top + 60 + i * pitch
+        body += text(right, line, "✓", 18, ORANGE, 700) + display(right + 28, line, title, 17) + text(right + 28, line + 22, issuer, 14, SOFT)
+    save("background", (line + 44) if term.PHONE else y - 16, body)
 
 
 def projects():
@@ -148,11 +175,14 @@ def readme():
                 f'<img src="assets/term/{name}.svg" width="{width}" align="top" alt="{escape(alt)}"></picture>')
 
     jobs = "; ".join(f"{role}, {title} ({dates})" for title, role, dates, _ in JOBS)
+    certs = "; ".join(f"{title}, {issuer}" for title, issuer in CERTS)
     known = "; ".join(f"{name}: {', '.join(' · '.join(lines).split(' · '))}" for name, lines in SKILLS)
     # Slices of one row must touch, so the tags have no space between them.
     parts = [image("header", "Kenny Reyes, software engineer, cloud and AI. Software Engineer Intern at Eden Ventures. Quezon City, Philippines.")]
     parts += [f'<a href="{url}">{image("link-" + slug(label), label, f"{100 / len(LINKS):g}%")}</a>' for _, label, url in LINKS]
-    parts += [image("experience", "Experience. " + jobs), image("projects", "Projects")]
+    parts += [image("background", f"Experience. {jobs}. Certifications. {certs}")]
+    parts += [f'<a href="{url}">{image("proof-" + slug(label), f"Verify the {label} certificate", f"{100 / len(PROOF):g}%")}</a>' for _, label, url in PROOF]
+    parts += [image("projects", "Projects")]
     parts += [f'<a href="{url}">{image("project-" + slug(name), f"{name}: {brief}")}</a>' for _, name, brief, url in PROJECTS]
     parts += [image("activity", "Activity: contribution calendar of the past year, streaks, busiest weekdays and top languages")]
     parts += [image("skills", "Skills. " + known)]
@@ -170,8 +200,9 @@ for phone in (False, True):
     if phone:
         term.use_phone()
     header(frames)
-    strip()
-    experience(frames)
+    strip("link", LINKS)
+    strip("proof", PROOF)
+    background()
     projects()
     skills(frames)
 readme()
