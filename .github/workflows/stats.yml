@@ -1,0 +1,28 @@
+name: Refresh activity stats
+
+on:
+  schedule:
+    - cron: "30 16 * * *" # 00:30 in Manila
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: stats
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run scripts/stats.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit the new drawing
+        run: |
+          git add assets/term
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(stats): refresh activity"
+          git push
