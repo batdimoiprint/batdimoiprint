@@ -57,13 +57,8 @@ PROJECTS = [
     ("·", "agent-rpc", "Discord Rich Presence for coding agents", f"{GITHUB}/agent-rpc"),
     ("·", "kitcode", "Agent-first IDE for the Kitty terminal", f"{GITHUB}/kitcode"),
 ]
-SKILLS = [
-    ("Frontend", ["TypeScript · React", "Tailwind CSS · shadcn/ui"]),
-    ("Backend", ["Node.js · Express", "ASP.NET · Java · Python"]),
-    ("Database", ["PostgreSQL · MySQL", "MongoDB · DynamoDB"]),
-    ("Cloud & DevOps", ["AWS · Azure · Terraform", "Docker · GitHub Actions"]),
-    ("Tools", ["Git · Swagger · MCP", "Claude Code · Copilot"]),
-]
+
+
 def film(frames, x, y, size, line, seconds, name, repeat="infinite", weight=600):
     """Stacks the frames and moves them past a window, one step per frame."""
     rows = len(frames[0][0])
@@ -155,28 +150,44 @@ def projects():
         save(f"project-{slug(name)}", 56 if term.PHONE else 34, row)
 
 
+def wrap(items, width):
+    """Fits the items on as few lines as possible, up to width characters each."""
+    lines = [items[0]]
+    for item in items[1:]:
+        if len(lines[-1]) + len(item) + 3 <= width:
+            lines[-1] += " · " + item
+        else:
+            lines.append(item)
+    return lines
+
+
 def skills(frames):
     css, art = film(frames["tree"], *((36, 76) if term.PHONE else (468, 78)), 5.8, 1.1, 28.56, "tree")
     top = 400 if term.PHONE else 102
-    body, y = text(term.PAD, top, "~/skills/", 15), top + 32
-    for i, (name, lines) in enumerate(SKILLS):
-        last = i == len(SKILLS) - 1
-        body += f'<path d="M{term.PAD + 5} {y - 22}V{y - 5 if last else y + 34}M{term.PAD + 5} {y - 5}h20" stroke="{RULE}" fill="none"/>'
+    size, left = (13, term.PAD + 34) if term.PHONE else (14, term.PAD + 190)
+    body, y, groups = text(term.PAD, top, "~/skills/", 15), top + 32, frames["skills"].items()
+    for i, (name, items) in enumerate(groups):
+        # On desktop, lines stop short of the tree until they are below it.
+        right = 460 if not term.PHONE and y < 390 else term.W - term.PAD
+        lines = wrap(items, int((right - left) / (size * ADVANCE)))
+        first = y + 22 if term.PHONE else y
+        after = first + len(lines) * 20 + 14
+        body += f'<path d="M{term.PAD + 5} {y - 22}V{y - 5 if i == len(groups) - 1 else after - 22}M{term.PAD + 5} {y - 5}h20" stroke="{RULE}" fill="none"/>'
         body += text(term.PAD + 34, y, name + "/", 15, INK, 700)
         for n, line in enumerate(lines):
-            body += text(term.PAD + 190, y + n * 20, line, 13 if term.PHONE else 14, SOFT)
-        y += 54
+            body += text(left, first + n * 20, line, size, SOFT)
+        y = after
     save("skills", y + 60, heading("Skills", "tree skills") + body + art + rule(y + 4) + prompt(y + 36), css)
 
 
-def readme():
+def readme(skills):
     def image(name, alt, width="100%"):
         return (f'<picture><source media="(max-width: 600px)" srcset="assets/term/{name}-phone.svg">'
                 f'<img src="assets/term/{name}.svg" width="{width}" align="top" alt="{escape(alt)}"></picture>')
 
     jobs = "; ".join(f"{role}, {title} ({dates})" for title, role, dates, _ in JOBS)
     certs = "; ".join(f"{title}, {issuer}" for title, issuer in CERTS)
-    known = "; ".join(f"{name}: {', '.join(' · '.join(lines).split(' · '))}" for name, lines in SKILLS)
+    known = "; ".join(f"{name}: {', '.join(items)}" for name, items in skills.items())
     # Slices of one row must touch, so the tags have no space between them.
     parts = [image("header", "Kenny Reyes, software engineer, cloud and AI. Software Engineer Intern at Eden Ventures. Quezon City, Philippines.")]
     parts += [f'<a href="{url}">{image("link-" + slug(label), label, f"{100 / len(LINKS):g}%")}</a>' for _, label, url in LINKS]
@@ -205,6 +216,6 @@ for phone in (False, True):
     background()
     projects()
     skills(frames)
-readme()
+readme(frames["skills"])
 for file in sorted(OUT.glob("*.svg")):
     print(f"{file.stat().st_size / 1024:7.0f} KB  {file.name}")

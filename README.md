@@ -113,5 +113,5 @@
 ></picture
 ><picture
 ><source media="(max-width: 600px)" srcset="assets/term/skills-phone.svg"
-><img src="assets/term/skills.svg" width="100%" align="top" alt="Skills. Frontend: TypeScript, React, Tailwind CSS, shadcn/ui; Backend: Node.js, Express, ASP.NET, Java, Python; Database: PostgreSQL, MySQL, MongoDB, DynamoDB; Cloud &amp; DevOps: AWS, Azure, Terraform, Docker, GitHub Actions; Tools: Git, Swagger, MCP, Claude Code, Copilot"
+><img src="assets/term/skills.svg" width="100%" align="top" alt="Skills. Frontend: HTML, CSS, JavaScript, React, Next.js, Vue, Tailwind CSS, shadcn/ui, Material UI, Fluent UI, TanStack Query, Zustand; Backend: Node.js, Express, ASP.NET Web API, Spring Boot, WebSockets, Web Push, JWT, PayMongo; Database: MySQL, PostgreSQL, MongoDB, DynamoDB, Supabase; Languages: TypeScript, Java, Python, C#, PHP, Kotlin, SQL, Bash; Cloud: AWS, AWS Lambda, API Gateway, S3, CloudFront, EventBridge, Amazon SES, EC2, Azure, Azure Functions, Azure Storage, Key Vault, Cloudflare, Vercel, Heroku, VPS, Serverless; DevOps: Terraform, CloudFormation, GitHub Actions, OpenID Connect, Docker, Nginx, Linux, Sentry, Grafana; Testing: Vitest, Supertest, Playwright; AI: MCP, Claude Code, Codex, Copilot, Antigravity, Gemini API, llama.cpp, brain.js; Tools: Git, GitHub, Postman, Swagger, Blender"
 ></picture></p>

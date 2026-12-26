@@ -1,4 +1,4 @@
-// Prints the character animations of the terminal portfolio as JSON.
+// Prints the character animations and skills of the terminal portfolio as JSON.
 // Usage: node --experimental-strip-types frames.mjs <path to kenny-terminal>
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 const load = file => import(pathToFileURL(resolve(process.argv[2], "app", file)));
 const mark = await load("mark.ts");
 const { drawModel } = await load("models.ts");
+const { skills } = await load("data.ts");
 
 const film = (seconds, fps, draw) =>
   Array.from({ length: Math.round(seconds * fps) }, (_, i) => draw(i / fps));
@@ -27,6 +28,6 @@ const idle = film(mark.loop, 8, time => {
 const model = (name, seconds, fps) => film(seconds, fps, time => drawModel(name, 100 + time).map(lines));
 
 process.stdout.write(JSON.stringify({
-  intro, idle,
+  intro, idle, skills,
   tree: model("tree", Math.PI * 2 / 0.22, 5),
 }));
