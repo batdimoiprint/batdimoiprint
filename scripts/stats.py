@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import date, timedelta
 
 import term
-from term import ADVANCE, INK, ORANGE, RULE, SOFT, display, end, heading, save, text
+from term import ADVANCE, INK, ORANGE, ROOT, RULE, SOFT, display, end, heading, save, text
 
 USER = "batdimoiprint"
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -115,6 +115,31 @@ def heatmap(year, y):
     return body
 
 
+def coding(y, today):
+    """Total hours and a chart of the last 30 days, from the file hours.py uploads."""
+    data = json.loads((ROOT / "assets/hours.json").read_text())
+    days = {date.fromisoformat(d): n / 60 for d, n in data["days"].items()}
+    total = data["baseline"] / 60 + sum(days.values())
+    today = max(today, max(days))
+    recent = [days.get(today - timedelta(days=29 - i), 0) for i in range(30)]
+    PAD = term.PAD
+    body = display(PAD, y, f"{total:,.0f}", 36, ORANGE) + text(PAD, y + 22, "coding hours, agents included", 13, SOFT)
+    body += text(PAD, y + 42, f"{sum(recent[-7:]):.0f} in the last 7 days", 13, SOFT)
+    side, width, base = (PAD, term.W - 2 * PAD, y + 124) if term.PHONE else (448, 364, y + 22)
+    pitch, rows = width / 30, 4
+    size = pitch * 0.85 / ADVANCE
+    top = max(recent) or 1
+    for i, hours in enumerate(recent):
+        x, eighths = side + i * pitch, round(hours / top * rows * 8)
+        if not eighths:
+            body += text(x, base, "·", size, RULE)
+        for row in range(-(-eighths // 8)):
+            body += text(x, base - row * size, "▁▂▃▄▅▆▇█"[min(8, eighths - row * 8) - 1], size, ORANGE)
+    body += text(side, base + 20, "last 30 days", 13, SOFT)
+    peak = f"peak {top:.1f} h"
+    return body + text(end(side + width, peak, 13), base + 20, peak, 13, SOFT), (180 if term.PHONE else 86)
+
+
 def main():
     year, every, sizes, merged = fetch()
     streak, longest = runs(every, timedelta(days=1))
@@ -160,8 +185,12 @@ def main():
             columns = 2 if phone else 4
             x = PAD + i % columns * (W - 2 * PAD) / columns
             line = y + i // columns * 70
-            body += display(x, line, number, 36, ORANGE if i == 2 else INK) + text(x, line + 22, label, 13, SOFT)
+            body += display(x, line, number, 36, INK) + text(x, line + 22, label, 13, SOFT)
         y += 140 if phone else 72
+        if (ROOT / "assets/hours.json").exists():
+            drawing, height = coding(y + 14, max(year))
+            body += drawing
+            y += height + 14
         body += text(PAD, y, "by weekday", 14, SOFT) + bars(PAD, y + 26, by_day, 20, 5)
         side = PAD if phone else 448
         y_side = y + 206 if phone else y
