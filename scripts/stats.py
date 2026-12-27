@@ -3,6 +3,8 @@
 # ///
 """Draws assets/term/activity.svg from GitHub data. Runs daily in GitHub Actions.
 
+Also writes the same numbers to assets/stats.json, which kennyreyes.dev reads.
+
 Run: uv run scripts/stats.py   (needs an authenticated gh)
 
 Uses only numbers that are the same for every viewer: the contribution calendar,
@@ -115,13 +117,16 @@ def heatmap(year, y):
     return body
 
 
-def coding(y, today):
-    """Total hours and a chart of the last 30 days, from the file hours.py uploads."""
+def hours(today):
+    """Total coding hours and those of the last 30 days, from the file hours.py uploads."""
     data = json.loads((ROOT / "assets/hours.json").read_text())
     days = {date.fromisoformat(d): n / 60 for d, n in data["days"].items()}
-    total = data["baseline"] / 60 + sum(days.values())
     today = max(today, max(days))
-    recent = [days.get(today - timedelta(days=29 - i), 0) for i in range(30)]
+    return data["baseline"] / 60 + sum(days.values()), [days.get(today - timedelta(days=29 - i), 0) for i in range(30)]
+
+
+def coding(y, total, recent):
+    """Total hours and a chart of the last 30 days."""
     PAD = term.PAD
     body = display(PAD, y, f"{total:,.0f}", 36, ORANGE) + text(PAD, y + 22, "coding hours, agents included", 13, SOFT)
     body += text(PAD, y + 42, f"{sum(recent[-7:]):.0f} in the last 7 days", 13, SOFT)
@@ -171,6 +176,14 @@ def main():
     by_day = [(name, weekday[i], f"{weekday[i]:,}") for i, name in enumerate(DAYS)]
     languages = [(name, size, f"{size / known:.0%}") for name, size in sizes.most_common(7)]
 
+    coded = hours(max(year)) if (ROOT / "assets/hours.json").exists() else None
+    (ROOT / "assets/stats.json").write_text(json.dumps({
+        "from": min(year).isoformat(), "to": max(year).isoformat(), "days": [year[d] for d in sorted(year)],
+        "year": total, "all": sum(every.values()), "streak": streak, "longest": longest, "weeks": in_a_row,
+        "languages": [[name, round(size / known, 3)] for name, size in sizes.most_common(7)],
+        "hours": coded and {"total": round(coded[0]), "recent": [round(n, 1) for n in coded[1]]},
+    }, separators=(",", ":")) + "\n")
+
     for phone in (False, True):
         if phone:
             term.use_phone()
@@ -187,8 +200,8 @@ def main():
             line = y + i // columns * 70
             body += display(x, line, number, 36, INK) + text(x, line + 22, label, 13, SOFT)
         y += 140 if phone else 72
-        if (ROOT / "assets/hours.json").exists():
-            drawing, height = coding(y + 14, max(year))
+        if coded:
+            drawing, height = coding(y + 14, *coded)
             body += drawing
             y += height + 14
         body += text(PAD, y, "by weekday", 14, SOFT) + bars(PAD, y + 26, by_day, 20, 5)

@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Commit the new drawing
         run: |
-          git add assets/term
+          git add assets/term assets/stats.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
